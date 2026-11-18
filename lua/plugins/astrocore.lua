@@ -7,7 +7,8 @@ return {
             update_in_insert = true,
             virtual_text = true,
             signs = true,
-            underline = true,
+            -- shortcut: 暂停诊断下划线，升级到包含 Neovim #40839 的版本后恢复。
+            underline = false,
             severity_sort = true,
         }
 

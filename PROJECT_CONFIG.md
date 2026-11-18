@@ -82,7 +82,7 @@ Leader 必须先于插件快捷键注册。与插件无关的设置使用 Neovim
 | 代码文件 `FileType` | Lua、Python、JavaScript、Go、Rust 关闭折行 |
 | 文本文件 `FileType` | Markdown、text、vimwiki 开启 `wrap` 和 `linebreak` |
 | `TextYankPost` | `operator == "y"` 且寄存器不是 `_` 时用 `setreg()` 把内容和类型写入 `+`；删除、修改和 `_` 寄存器不写剪贴板 |
-| `InsertEnter` / `InsertLeave` | 输入时隐藏诊断 virtual text，离开后恢复；标记和下划线始终保留 |
+| `InsertEnter` / `InsertLeave` | 输入时隐藏诊断 virtual text，离开后恢复；标记始终保留 |
 | `BufEnter` / `BufAdd` | 登记临时文件，涵盖 Neo-tree 先显示文件再将其加入 buffer 列表的情况 |
 
 ### 补全
@@ -93,6 +93,8 @@ Leader 必须先于插件快捷键注册。与插件无关的设置使用 Neovim
 - Copilot 默认 Tab 映射关闭，只有 `Alt+l` 接受整条建议。
 
 ### LSP、诊断与滚动条
+
+- `astrocore.lua` 暂时关闭诊断下划线，避免文件末尾越界的诊断在 `BufReadPost` 中断打开流程。升级到包含 [Neovim #40839](https://github.com/neovim/neovim/pull/40839) 的版本后可恢复。
 
 - `[d` / `]d` 使用 Neovim 默认诊断映射。
 - Mason 安装 `gopls`、`pyright`、`lua_ls`、`rust_analyzer`。Python 由 Pyright 诊断、Black 格式化；Go 只用 gopls 格式化，避免重复 provider。
