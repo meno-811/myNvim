@@ -19,9 +19,7 @@ vim.api.nvim_create_autocmd({ "BufEnter", "BufAdd" }, {
             or vim.api.nvim_win_get_config(0).relative ~= "" then return end
 
         local previous = vim.w.preview_file
-        local first_open = not vim.b[buf].opened_file
-        vim.b[buf].opened_file = true
-        if not first_open then return end
+        if vim.b[buf].keep_open or vim.bo[buf].modified then return end
         vim.w.preview_file = buf
         if not previous or previous == buf then return end
 
@@ -29,7 +27,8 @@ vim.api.nvim_create_autocmd({ "BufEnter", "BufAdd" }, {
             if not vim.api.nvim_buf_is_valid(previous) or not vim.bo[previous].buflisted
                 or vim.bo[previous].modified or vim.b[previous].keep_open
                 or #vim.fn.win_findbuf(previous) > 0 then return end
-            vim.cmd.bdelete({ args = { tostring(previous) }, mods = { silent = true } })
+            -- Keep the buffer number and marks for the native jump list.
+            vim.bo[previous].buflisted = false
         end)
     end,
 })
