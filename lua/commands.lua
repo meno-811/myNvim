@@ -75,6 +75,7 @@ vim.api.nvim_create_user_command("MessagesBuffer", function()
         zindex = 60,
         wo = { wrap = false },
     })
+    vim.w[messages_win.win].close_on_visual_yank = true
     vim.api.nvim_win_set_cursor(messages_win.win, { math.max(#lines, 1), 0 })
 end, {
     desc = "在顶部浮动窗口中显示消息记录",

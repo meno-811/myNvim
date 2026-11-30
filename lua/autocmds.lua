@@ -73,6 +73,21 @@ vim.api.nvim_create_autocmd("TextYankPost", {
     end,
 })
 
+-- 只关闭指定的信息浮窗，普通文件和其他浮窗保持原行为。
+vim.api.nvim_create_autocmd("TextYankPost", {
+    group = group,
+    desc = "Close information floats after yanking",
+    callback = function()
+        if vim.v.event.operator ~= "y" then return end
+        local win = vim.api.nvim_get_current_win()
+        if vim.api.nvim_win_get_config(win).relative == ""
+            or not (vim.w[win].close_on_visual_yank or vim.w[win]["textDocument/hover"]) then return end
+        vim.schedule(function()
+            if vim.api.nvim_win_is_valid(win) then vim.api.nvim_win_close(win, true) end
+        end)
+    end,
+})
+
 vim.api.nvim_create_autocmd("InsertEnter", {
     group = group,
     desc = "Hide diagnostic messages while typing",

@@ -18,6 +18,7 @@ end
 map("n", "<C-d>", function()
     local buf, win = vim.diagnostic.open_float({ scope = "line" })
     if not buf or not win then return end
+    vim.w[win].close_on_visual_yank = true
     map("n", "<C-d>", function()
         if vim.api.nvim_win_is_valid(win) then
             vim.api.nvim_win_close(win, true)

@@ -49,6 +49,8 @@ Termius 中如果 `Ctrl+v` 无法粘贴，使用终端的粘贴按钮或长按�
 | `Alt+x` | 将当前窗口切换为全屏浮窗 |
 | `Ctrl+w` 后接 `h/j/k/l`、方向键或 `w`（普通模式） | 移动窗口或切换到下一窗口；`Ctrl+w w` 在普通文件间切换时跳过 Claude Code 缓冲区 |
 
+原生 `:vs` / `:vsplit` 创建的新窗口显示在当前窗口右侧。
+
 插入模式保留原生的 `Ctrl+w` 删除前一个单词，以及 `Ctrl+h/j/k` 的退格、换行和 Digraph；跨单词或段落可使用 Ctrl 加方向键。
 
 Neo-tree 中 `Enter` 打开文件并保留文件树，`Ctrl+Enter` 打开文件后关闭文件树；`[b` / `]b` 切换栏目，`Y` 选择要复制的路径格式，`O` 或 `Shift+Enter` 用系统默认程序打开节点。
@@ -95,3 +97,5 @@ Claude Code 终端中可用 `Ctrl+w w` 切换到下一个窗口；未完成的 `
 | 快捷键 | 功能 |
 | --- | --- |
 | `<Leader>m`（Markdown） | 切换终端内实时渲染；Claude Code 缓冲区普通模式下改为打开历史浮窗 |
+
+Ctrl+d 诊断、Ctrl+f hover 和 `:MessagesBuffer` 浮窗中，可视 / Select 模式用 `y` 或 `Ctrl+c` 复制选区后自动关闭浮窗并返回；普通模式 `yy` 等 yank 操作也会关闭。实现由 `autocmds.lua` 的 `TextYankPost` 统一处理，只作用于这三类信息浮窗。

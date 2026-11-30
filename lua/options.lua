@@ -24,6 +24,8 @@ local options = {
     virtualedit = "block,onemore",
     whichwrap = "b,s,<,>,h,l",
     mouse = "a",
+    -- 垂直分屏时把新窗口放在当前窗口右侧。
+    splitright = true,
     -- y/yy 与 Ctrl+c 同步写入系统剪贴板，p 只用内部寄存器；'clipboard' 保持关闭。
 }
 

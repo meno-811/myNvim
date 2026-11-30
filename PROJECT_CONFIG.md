@@ -25,7 +25,7 @@ Leader 必须先于插件快捷键注册。与插件无关的设置使用 Neovim
 | 文件 | 职责 |
 | --- | --- |
 | `init.lua` | 按固定顺序加载配置 |
-| `lua/options.lua` | 行号、缩进、搜索、鼠标、剪贴板、`virtualedit`、`whichwrap` 等原生选项 |
+| `lua/options.lua` | 行号、缩进、搜索、鼠标、剪贴板、`virtualedit`、`whichwrap`、分屏方向等原生选项 |
 | `lua/key_map.lua` | 严格 Leader、编辑/导航/窗口快捷键、诊断浮窗和鼠标交互 |
 | `lua/autocmds.lua` | 外部文件检查、文件类型折行、插入模式诊断文字切换、临时文件标签 |
 | `lua/commands.lua` | `Loadenv` 会话环境加载、`MessagesBuffer`、`Readme` 及基于 Snacks.win 的只读浮窗 |
@@ -70,6 +70,7 @@ Leader 必须先于插件快捷键注册。与插件无关的设置使用 Neovim
 - 普通模式双击左键保留原生单词选择。插入模式点击另一窗口时先退出插入，防止 Neo-tree 继承插入模式或 Claude 直接进入终端输入模式。
 - 普通模式 `Ctrl+d` 打开并进入当前行诊断浮窗，再按关闭并返回。
 - 普通模式使用原生 `Ctrl+w` 窗口命令，不再添加全局 `Alt+w w` 别名。
+- `splitright` 开启后，原生 `:vs` / `:vsplit` 创建的新窗口显示在当前窗口右侧。
 
 ### 自动命令
 
@@ -208,3 +209,5 @@ Claude 进程退出时，TermClose 清理附属历史浮窗和 Snacks 全屏浮�
 - 本机通过 `~/.claude/skills/project-walkthrough` 符号链接到该目录，因此全局可用；仓库内修改即时同步，无需拷贝。该链接属于用户环境，不在本仓库中。
 - `navigate.sh` 内路径引用 `$HOME/.claude/skills/project-walkthrough/scripts/`，依赖上述符号链接；在其他机器上使用需先建立同样的链接。
 - 无可用的 `$NVIM` 时降级为仅用 `path:line` 文本引用，交互节奏仍由 `AskUserQuestion` 控制。
+
+Ctrl+d 诊断、Ctrl+f hover 和 `:MessagesBuffer` 浮窗中，可视 / Select 模式用 `y` 或 `Ctrl+c` 复制选区后自动关闭浮窗并返回；普通模式 `yy` 等 yank 操作也会关闭。实现由 `autocmds.lua` 的 `TextYankPost` 统一处理，只作用于这三类信息浮窗。
