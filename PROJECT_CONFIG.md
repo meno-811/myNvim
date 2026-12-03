@@ -57,7 +57,7 @@ Leader 必须先于插件快捷键注册。与插件无关的设置使用 Neovim
 - `Loadenv` 使用无启动配置的 Bash 子进程，以 `set -a` 执行 `source`，比较执行前后的 NUL 分隔环境快照，仅将变化和删除同步到 `vim.env`。脚本失败或未完成快照时不导入；Windows 优先标准位置的 Git Bash，避免 WSL 别名。变量只存在当前进程和之后启动的子进程中，已有终端/LSP 需重启；不导入函数、别名或工作目录变化。
 
 - Leader 是空格。普通和可视模式先吞掉未配置的单个可打印组合，实际映射再覆盖，因此 `Space+i` 不会回退执行原生 `i`，`Space+a` 超时也不会执行原生 `a`。
-- `Ctrl+a` 在普通和可视模式全选，插入模式保留原生“插入上次输入文本”；`Ctrl+n` 在普通和可视模式调用原生数字加一；`Ctrl+c` 在 Visual/Select 模式等同原生 `y`（Select 模式加 `<C-g>` 前缀避免可打印字符被当成输入），普通模式保留原生取消语义；`Ctrl+v` 在普通模式 `"+p`、Visual/Select 模式 `"+p`（Select 模式加 `<C-g>` 前缀）、插入模式 `<C-r><C-o>+`、命令行 `<C-r>+`、终端输入模式 `nvim_paste()`；`'clipboard'` 未启用，`autocmds.lua` 的 `TextYankPost` 把 `operator == "y"` 的结果镜像到 `+` 寄存器，因此 `y`/`yy`/`Ctrl+c` 与 `Ctrl+v` 共用系统剪贴板，删除或修改操作不写剪贴板，`p` 仍只读内部寄存器；块选择改用原生 `Ctrl+q`；`Ctrl+s` 保存，插入模式会先退出；`Ctrl+z` / `Ctrl+Shift+z` 在普通、插入、Visual/Select 模式撤销 / 重做。
+- `Ctrl+a` 在普通和可视模式全选，插入模式保留原生“插入上次输入文本”；`Ctrl+n` 在普通和可视模式调用原生数字加一；`Ctrl+c` 在 Visual/Select 模式等同原生 `y`（Select 模式加 `<C-g>` 前缀避免可打印字符被当成输入），普通模式保留原生取消语义；`Ctrl+v` 在普通模式 `"+p`、Visual/Select 模式 `"+p`（Select 模式加 `<C-g>` 前缀）、插入模式 `<C-r><C-o>+`、命令行 `<C-r>+`、终端输入模式 `nvim_paste()`；`'clipboard'` 未启用，`autocmds.lua` 的 `TextYankPost` 把 `operator == "y"` 的结果镜像到 `+` 寄存器，因此 `y`/`yy`/`Ctrl+c` 与 `Ctrl+v` 共用系统剪贴板，删除或修改操作不写剪贴板，`p` 仍只读内部寄存器；块选择改用原生 `Ctrl+q`；`Ctrl+s` 保存，写入 Go 文件前由 `gopls` 同步格式化，插入模式会先退出；`Ctrl+z` / `Ctrl+Shift+z` 在普通、插入、Visual/Select 模式撤销 / 重做。
 - `Alt+i` 在插入模式返回普通模式，在终端输入模式进入终端普通模式，作为统一的“退出当前输入状态”按键。
 - Termius 的 `Alt+·` 实测识别为 Alt 加反引号，在 `key_map.lua` 映射为 `Esc`。
 - 普通模式保留原生 `Ctrl+o/i`（或 `Tab`）跳转列表后退/前进。`Ctrl+d` 改为两阶段诊断浮窗；LSP buffer 中的 `Ctrl+f` 改为两阶段 hover，其他 buffer 仍为原生整页向下。
@@ -98,7 +98,7 @@ Leader 必须先于插件快捷键注册。与插件无关的设置使用 Neovim
 - `astrocore.lua` 暂时关闭诊断下划线，避免文件末尾越界的诊断在 `BufReadPost` 中断打开流程。升级到包含 [Neovim #40839](https://github.com/neovim/neovim/pull/40839) 的版本后可恢复。
 
 - `[d` / `]d` 使用 Neovim 默认诊断映射。
-- Mason 安装 `gopls`、`pyright`、`lua_ls`、`rust_analyzer`。Python 由 Pyright 诊断、Black 格式化；Go 只用 gopls 格式化，避免重复 provider。
+- Mason 安装 `gopls`、`pyright`、`lua_ls`、`rust_analyzer`。Python 由 Pyright 诊断、Black 格式化；Go 只用 gopls 格式化，并在写入前自动触发，避免重复 provider。
 - LSP buffer 中的 `Ctrl+f` 打开 hover 后自动进入浮窗，再按关闭；关闭映射只挂在带 `textDocument/hover` 标记的浮窗。
 - `grr` 不包含声明：0 个结果提示，1 个直接跳转，多个进入 quickfix，回车按光标所在行跳转并关闭列表。`gri` 跳转到实现；原生 `gi` 和 `gr` 前缀保持可用。
 - 支持 documentHighlight 的 LSP 在 `CursorHold` 高亮语义引用，移动时清除；滚动条读取引用 extmark。搜索滚动条使用 nvim-scrollbar 与 hlslens 官方集成。

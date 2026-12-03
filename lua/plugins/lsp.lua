@@ -127,6 +127,26 @@ return {
           map("n", "<leader>ca", vim.lsp.buf.code_action, "Code Action")
           -- map("n", "<leader>e", vim.diagnostic.open_float, "Line Diagnostic")
 
+          -- Go 保存前只使用 gopls 格式化，其他文件类型不受影响。
+          if vim.bo[bufnr].filetype == "go"
+            and client.name == "gopls"
+            and client:supports_method("textDocument/formatting") then
+            local format_group = vim.api.nvim_create_augroup("UserGoplsFormat_" .. bufnr, { clear = true })
+            vim.api.nvim_create_autocmd("BufWritePre", {
+              group = format_group,
+              buffer = bufnr,
+              callback = function()
+                vim.lsp.buf.format({
+                  bufnr = bufnr,
+                  async = false,
+                  filter = function(format_client)
+                    return format_client.name == "gopls"
+                  end,
+                })
+              end,
+            })
+          end
+
           -- 光标停在符号上时，高亮当前符号及文档内的其他引用。
           if client:supports_method("textDocument/documentHighlight") then
             local highlight_group = vim.api.nvim_create_augroup("LspDocumentHighlight_" .. bufnr, { clear = true })
