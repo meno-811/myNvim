@@ -212,19 +212,24 @@ return {
       })
 
       -- ========== Python ==========
+      -- pyright langserver 忽略 LSP settings 里的 venvPath/venv，只认 pythonPath。
+      -- 优先用启动目录下的 .venv，其次是当前激活的虚拟环境。
+      local venv_dir = vim.env.VIRTUAL_ENV
+      if not venv_dir and vim.fn.executable(vim.fn.getcwd() .. "/.venv/bin/python") == 1 then
+        venv_dir = vim.fn.getcwd() .. "/.venv"
+      end
       vim.lsp.config("pyright", {
         capabilities = capabilities,
         settings = {
           python = {
-            -- 让 pyright 用工作区根目录下的 .venv 解析第三方包，而不是 PATH 上的 python
-            venvPath = ".",
-            venv = ".venv",
+            pythonPath = venv_dir and (venv_dir .. "/bin/python") or nil,
             analysis = {
               diagnosticMode = "workspace",
             },
           },
         },
       })
+
 
       -- ========== Rust ==========
       vim.lsp.config("rust_analyzer", {
