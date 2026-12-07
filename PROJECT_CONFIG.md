@@ -69,8 +69,8 @@ Leader 必须先于插件快捷键注册。与插件无关的设置使用 Neovim
 - 插入模式左右键可跨行；块选择通过 `virtualedit=block,onemore` 支持越过短行行尾。
 - 普通模式双击左键保留原生单词选择。插入模式点击另一窗口时先退出插入，防止 Neo-tree 继承插入模式或 Claude 直接进入终端输入模式。
 - 普通模式 `Ctrl+d` 打开并进入当前行诊断浮窗，再按关闭并返回。
-- 普通模式使用原生 `Ctrl+w` 窗口命令，不再添加全局 `Alt+w w` 别名。
-- `splitright` 开启后，原生 `:vs` / `:vsplit` 创建的新窗口显示在当前窗口右侧。
+- 普通模式 `Ctrl+w w` / `Ctrl+w Ctrl+w` 在 `key_map.lua` 全局注册，始终跳过 Neo-tree；从非 Claude 窗口出发也跳过 Claude，从 Claude 出发可切到其他非文件树窗口。没有其他可用窗口时返回原窗口；方向窗口命令保持原生行为。
+- `splitright` 开启后，原生 `:vs` / `:vsplit` 创建的新窗口显示在当前窗口右侧；Neo-tree 中无路径的 `:vs` / `:vsplit` 会用当前节点路径补全后执行，其他窗口或已带路径的命令保持原生行为。
 
 ### 自动命令
 
@@ -106,6 +106,8 @@ Leader 必须先于插件快捷键注册。与插件无关的设置使用 Neovim
 
 ### Buffer、文件树与 Git
 
+- `<Leader>e` 保留在 Neo-tree spec 作为延迟加载入口：当前为 Neo-tree 时关闭文件树，否则打开并聚焦文件树；`<Leader>o` 仍切换树与编辑区焦点。
+
 - Bufferline `lazy=false`，启动即显示；使用 Neovim 原生 `[b` / `]b` 切换 buffer，`Leader 1…9` 按编号切换。
 - Bufferline 按 `BufAdd` 加入列表的顺序排列。重新打开已关闭的文件可能沿用旧 buffer 编号，因此再次加入列表时重新记录顺序。`autocmds.lua` 按编辑窗口记录临时文件，每次打开另一个临时文件时（包括重新打开已隐藏的文件）延后设置 `buflisted=false` 隐藏旧标签，保留 buffer 和原生跳转记录，并检查旧文件是否进入过插入模式、保存过、存在未保存修改或仍在窗口中显示。
 - 独立 AstroCore 不初始化完整 AstroNvim 的 `vim.t.bufs`，所以 buffer 关闭统一使用 `Snacks.bufdelete({ wipe=true })`。它负责未保存提示、替代 buffer 和窗口布局。
@@ -122,7 +124,7 @@ Leader 必须先于插件快捷键注册。与插件无关的设置使用 Neovim
 - Claude Code 设置 `auto_insert=false`；`<Leader>ac`、`<Leader>af`、`<Leader>as` 的包装函数在明确打开、发送或添加后才聚焦并进入输入模式。普通鼠标切窗不会自动进入输入模式。`<Leader>af` 注册在普通与可视模式，因此在任意 buffer 的选区内按它都能离开选区并聚焦 Claude。
 - Claude 终端三种离开状态由 `lua/utils/claude_history.lua` 记忆并在 `WinEnter` 后恢复：输入态离开 → 回来恢复输入态；普通态离开 → 回来保持普通态；历史浮窗离开 → 回来重新打开历史浮窗。浮窗的 `WinLeave` 会把状态记为 `float`，因此从浮窗切到别的窗口再回到 Claude，会回到浮窗而不是终端。`restoring` 守卫防止脚本内的切窗（`start_input`、关闭浮窗、恢复浮窗）反向改写状态。直接在 `WinEnter` 回调里 `startinsert()` 不生效，必须 `vim.schedule` 回到主循环。
 - Claude 终端内 `Ctrl+w` 后接 `h/j/k/l/w`、相应 Ctrl 组合或方向键进行窗口导航；未完成的 `Ctrl+w` 前缀超时后无操作，不会传入终端。
-- Claude 终端 buffer 在 `on_buf` 中标记 `b:claude_code`，并注册普通模式 `<C-w>w` / `<C-w><C-w>`：当前 buffer 带标记时执行原生 `wincmd w`，否则循环 `wincmd w` 直到落在不带标记的窗口。因此普通文件之间循环跳过 Claude，Claude 自身仍可跳出；所有窗口都是 Claude 时原地返回。`<C-w>` 后接 `h/j/k/l` 不受影响。
+- Claude 终端 buffer 在 `on_buf` 中标记 `b:claude_code`，供 `key_map.lua` 的全局窗口循环识别；不再由终端打开事件注册全局映射。
 - Claude 终端输入模式通过 `snacks_win_opts.keys` 局部映射 `Ctrl+\` 到 `ToggleTerm`，可直接打开或关闭终端浮窗，无需先按 `Alt+i`。
 - Claude 终端在输入或普通模式都可使用 `Alt+x` 切换 Snacks 全屏浮窗，底下的编辑窗口、buffer 和 Claude 进程都保留。
 - Claude 窗口里的 `<Leader>q` 调用窗口 `hide()`，保留 Claude 进程和 WebSocket；不要用删除 terminal buffer 代替隐藏。

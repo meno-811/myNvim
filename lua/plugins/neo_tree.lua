@@ -12,6 +12,21 @@ local function jump_directory(state, direction)
   end
 end
 
+local function current_node_path()
+  if vim.bo.filetype ~= "neo-tree" then return "" end
+  local state = require("neo-tree.sources.manager").get_state_for_window()
+  local node = state and state.tree:get_node()
+  return node and node:get_id() or ""
+end
+
+local function expand_vsplit_command(command)
+  if vim.fn.getcmdtype() ~= ":" or vim.fn.getcmdline() ~= command then return command end
+  local path = current_node_path()
+  return path == "" and command or command .. " " .. vim.fn.fnameescape(path)
+end
+
+_G.neo_tree_expand_vsplit = expand_vsplit_command
+
 return {
   "nvim-neo-tree/neo-tree.nvim", -- 插件仓库
   branch = "v3.x", -- 使用 v3.x 分支
@@ -23,7 +38,13 @@ return {
   },
   cmd = "Neotree", -- 延迟加载命令（Neotree 命令触发时加载）
   keys = {
-    { "<leader>e", "<cmd>Neotree toggle<cr>", desc = "Toggle Explorer" }, -- 切换侧边栏
+    {
+      "<leader>e",
+      function()
+        require("neo-tree.command").execute({ action = vim.bo.filetype == "neo-tree" and "close" or "focus" })
+      end,
+      desc = "Focus or Close Explorer",
+    },
     {
       "<leader>o",
       function()
@@ -39,6 +60,8 @@ return {
   },
 
   opts = function()
+    vim.cmd([[cnoreabbrev <expr> vs v:lua.neo_tree_expand_vsplit("vs")]])
+    vim.cmd([[cnoreabbrev <expr> vsplit v:lua.neo_tree_expand_vsplit("vsplit")]])
     local git_available = vim.fn.executable("git") == 1 -- 检查系统是否有 git 可执行文件
 
     -- source 选择器显示项（带显示名称）

@@ -4,6 +4,19 @@ vim.g.maplocalleader = " "
 
 local map = vim.keymap.set
 
+-- 文件树不参与窗口循环；从普通窗口循环时也跳过 Claude。
+for _, lhs in ipairs { "<C-w>w", "<C-w><C-w>" } do
+    map("n", lhs, function()
+        local from_claude = vim.b.claude_code
+        local start = vim.api.nvim_get_current_win()
+        for _ = 1, #vim.api.nvim_tabpage_list_wins(0) do
+            vim.cmd("wincmd w")
+            if vim.api.nvim_get_current_win() == start then return end
+            if vim.bo.filetype ~= "neo-tree" and (from_claude or not vim.b.claude_code) then return end
+        end
+    end, { silent = true, desc = "切换到下一个窗口（跳过文件树和 Claude）" })
+end
+
 -- Leader 只触发显式配置的组合键。先吞掉未配置的可打印字符，后续实际映射会覆盖对应项；
 -- 这样按下 <Leader>i 不会回退执行 i，<Leader>a 等前缀超时也不会执行 a。
 map({ "n", "x" }, "<leader><Space>", "<Nop>", { silent = true })

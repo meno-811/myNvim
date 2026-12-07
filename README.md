@@ -44,12 +44,14 @@ Termius 中如果 `Ctrl+v` 无法粘贴，使用终端的粘贴按钮或长按�
 | `<Leader>1` … `<Leader>9` | 切换到对应编号的文件标签 |
 | `<Leader>q` | 关闭当前文件或结果窗口 |
 | `<Leader>ba` / `<Leader>bo` | 关闭全部 / 仅保留当前文件；两者都会重置跳转列表 |
-| `<Leader>e` / `<Leader>o` | 切换文件树 / 在文件树与编辑区间切换焦点 |
+| `<Leader>e` / `<Leader>o` | 树内关闭、树外打开并聚焦文件树 / 在文件树与编辑区间切换焦点 |
 | `<Leader>up` | 显示或隐藏顶部路径栏 |
 | `Alt+x` | 将当前窗口切换为全屏浮窗 |
-| `Ctrl+w` 后接 `h/j/k/l`、方向键或 `w`（普通模式） | 移动窗口或切换到下一窗口；`Ctrl+w w` 在普通文件间切换时跳过 Claude Code 缓冲区 |
+| `Ctrl+w` 后接 `h/j/k/l`、方向键或 `w`（普通模式） | 移动窗口或切换到下一窗口；`Ctrl+w w` 始终跳过文件树，在普通文件间切换时也跳过 Claude Code 缓冲区 |
 
 原生 `:vs` / `:vsplit` 创建的新窗口显示在当前窗口右侧。
+
+在 Neo-tree 中光标位于项目时，`:vs` / `:vsplit` 会直接以当前项目打开垂直分屏，无需输入路径。
 
 插入模式保留原生的 `Ctrl+w` 删除前一个单词，以及 `Ctrl+h/j/k` 的退格、换行和 Digraph；跨单词或段落可使用 Ctrl 加方向键。
 
@@ -90,7 +92,7 @@ Neo-tree 中最后一项再按 `↓` 回到第一项。`Ctrl+↑/↓` 跳到前�
 | `<Leader>am` | 选择 Claude 模型 |
 | `<Leader>aa` / `<Leader>ad` | 接受 / 拒绝 Claude diff |
 
-Claude Code 终端中可用 `Ctrl+w w` 切换到下一个窗口；未完成的 `Ctrl+w` 前缀超时后会被忽略，不会传给终端。普通文件窗口里按 `Ctrl+w w` 会跳过 Claude Code 缓冲区，只在 Claude 窗口内才会切到它；在 Claude 窗口内按 `Ctrl+w w` 则正常切换到下一个窗口。终端普通模式下按 `<Leader>q` 只隐藏窗口，不会结束会话；终端输入模式也可直接使用 `Alt+x` 切换全屏浮窗。
+Claude Code 终端中可用 `Ctrl+w w` 切换到下一个窗口；未完成的 `Ctrl+w` 前缀超时后会被忽略，不会传给终端。普通文件窗口里按 `Ctrl+w w` 会跳过 Claude Code 缓冲区，只在 Claude 窗口内才会切到它；在 Claude 窗口内按 `Ctrl+w w` 则切换到下一个非文件树窗口。终端普通模式下按 `<Leader>q` 只隐藏窗口，不会结束会话；终端输入模式也可直接使用 `Alt+x` 切换全屏浮窗。
 
 ## Markdown
 
