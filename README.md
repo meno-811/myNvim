@@ -85,6 +85,7 @@ Neo-tree 中最后一项再按 `↓` 回到第一项。`Ctrl+↑/↓` 跳到前�
 | `Ctrl+\` | 打开或关闭 ToggleTerm（普通、插入、可视和终端输入模式）；Claude Code 终端输入模式下也可直接使用 |
 | `Alt+i`（终端输入模式） | 进入终端普通模式；Claude Code 历史视图改为普通模式下按 `<Leader>m` |
 | `<Leader>ac` | 打开或切换 Claude Code，并进入输入状态 |
+| `<Leader>as` | 发送选区、添加文件或聚焦 Claude Code，并进入输入状态 |
 | `<Leader>t` | 跳转到已打开的 Claude Code 窗口（与 `Ctrl+w` 切窗相同，不强制进入输入）；未打开时按 `<Leader>ac` 打开（普通和可视模式均可用） |
 
 Claude Code 终端中可用 `Ctrl+w w` 切换到下一个窗口；未完成的 `Ctrl+w` 前缀超时后会被忽略，不会传给终端。普通文件窗口里按 `Ctrl+w w` 会跳过 Claude Code 缓冲区，只在 Claude 窗口内才会切到它；在 Claude 窗口内按 `Ctrl+w w` 则切换到下一个非文件树窗口。终端普通模式下按 `<Leader>q` 只隐藏窗口，不会结束会话；终端输入模式也可直接使用 `Alt+x` 切换全屏浮窗。
