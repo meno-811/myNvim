@@ -51,7 +51,7 @@ local function claude_jump()
     local buf = vim.api.nvim_win_get_buf(winid)
     local config = vim.api.nvim_win_get_config(winid)
     if vim.b[buf].claude_code and config.hide ~= true then
-      vim.api.nvim_set_current_win(winid)
+      history.jump(winid)
       return
     end
   end

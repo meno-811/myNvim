@@ -52,6 +52,15 @@ function M.start_input(win)
   vim.cmd.startinsert()
 end
 
+-- 跳转到 Claude 窗口并保持普通模式，不按离开时的状态恢复输入。
+function M.jump(win)
+  restoring = true
+  close_history(win)
+  state = "normal"
+  vim.api.nvim_set_current_win(win)
+  restoring = false
+end
+
 function M.on_exit(terminal)
   local windows = vim.fn.win_findbuf(terminal)
   local zoom = Snacks.zen.win
