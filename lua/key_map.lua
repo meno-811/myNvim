@@ -27,6 +27,39 @@ for code = 33, 126 do
     map({ "n", "x" }, "<leader>" .. key, "<Nop>", { silent = true })
 end
 
+-- 跳转到文件编辑区：有浮窗时优先取最上层浮窗；否则跳过文件树和 Claude Code，
+-- 多个编辑窗口时取左上角那个。
+map("n", "<leader>r", function()
+    local float_win, float_z
+    local best_win, best_row, best_col
+    for _, winid in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+        local config = vim.api.nvim_win_get_config(winid)
+        if config.relative ~= "" then
+            local z = tonumber(config.zindex) or 0
+            if config.hide ~= true and config.focusable ~= false
+                and (not float_win or z >= float_z) then
+                float_win, float_z = winid, z
+            end
+        else
+            local buf = vim.api.nvim_win_get_buf(winid)
+            local ft = vim.bo[buf].filetype
+            if ft ~= "neo-tree" and not vim.b[buf].claude_code then
+                local pos = vim.api.nvim_win_get_position(winid)
+                local row, col = pos[1], pos[2]
+                if not best_win
+                    or row < best_row
+                    or (row == best_row and col < best_col) then
+                    best_win, best_row, best_col = winid, row, col
+                end
+            end
+        end
+    end
+    local target = float_win or best_win
+    if target then
+        vim.api.nvim_set_current_win(target)
+    end
+end, { silent = true, desc = "跳转到文件编辑区或浮窗" })
+
 -- Ctrl+d：打开并进入当前行诊断浮窗，再按关闭并返回。
 map("n", "<C-d>", function()
     local buf, win = vim.diagnostic.open_float({ scope = "line" })
