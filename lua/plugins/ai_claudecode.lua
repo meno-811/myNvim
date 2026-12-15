@@ -29,20 +29,17 @@ local function claude_toggle_insert()
   focus_claude_insert(10)
 end
 
-local function claude_open_insert()
-  vim.cmd("ClaudeCodeOpen")
-  focus_claude_insert(10)
-end
-
-local function claude_send_insert()
-  vim.cmd("ClaudeCodeSend")
-  -- ClaudeCodeSend 会安排选区处理；让聚焦动作排在它之后。
-  vim.schedule(claude_open_insert)
-end
-
-local function claude_tree_add_insert()
-  vim.cmd("ClaudeCodeTreeAdd")
-  claude_open_insert()
+-- 已有 Claude Code 窗口时直接跳转（与 Ctrl+w 切窗相同，不强制进入输入状态），否则按 <Leader>ac 打开。
+local function claude_jump()
+  for _, winid in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    local buf = vim.api.nvim_win_get_buf(winid)
+    local config = vim.api.nvim_win_get_config(winid)
+    if vim.b[buf].claude_code and config.hide ~= true then
+      vim.api.nvim_set_current_win(winid)
+      return
+    end
+  end
+  claude_toggle_insert()
 end
 
 return {
@@ -197,37 +194,13 @@ return {
       },
     },
     keys = {
-      { "<leader>a", "<Nop>", desc = "AI/Claude Code" },
       {
         "<leader>ac",
         claude_toggle_insert,
         desc = "切换 Claude Code",
       },
-      -- 任意 buffer 的 Visual 模式同样可用；其他模式仍只由 <Leader>as 处理选区。
-      { "<leader>af", claude_open_insert, mode = { "n", "x" }, desc = "聚焦 Claude Code 并输入" },
-      { "<leader>ar", "<cmd>ClaudeCode --resume<cr>", desc = "恢复 Claude 会话" },
-      { "<leader>aC", "<cmd>ClaudeCode --continue<cr>", desc = "继续 Claude 会话" },
-      { "<leader>am", "<cmd>ClaudeCodeSelectModel<cr>", desc = "选择 Claude 模型" },
-      { "<leader>ab", "<cmd>ClaudeCodeAdd %<cr>", desc = "添加当前缓冲区" },
-      {
-        "<leader>as",
-        claude_send_insert,
-        mode = "v",
-        desc = "发送选区并聚焦 Claude",
-      },
-      {
-        "<leader>as",
-        claude_tree_add_insert,
-        desc = "添加文件并聚焦 Claude",
-        ft = { "neo-tree" },
-      },
-      {
-        "<leader>as",
-        claude_open_insert,
-        desc = "聚焦 Claude Code 并输入",
-      },
-      { "<leader>aa", "<cmd>ClaudeCodeDiffAccept<cr>", desc = "接受 Claude diff" },
-      { "<leader>ad", "<cmd>ClaudeCodeDiffDeny<cr>", desc = "拒绝 Claude diff" },
+      -- 普通与可视模式均可用：有 Claude 窗口就跳过去，没有则打开。
+      { "<leader>t", claude_jump, mode = { "n", "x" }, desc = "跳转到 Claude Code，未打开时打开" },
     },
   },
 }

@@ -13,9 +13,5 @@ return {
         layout = "float",
       },
     },
-    keys = {
-      { "<leader>ap", "<cmd>CopilotChatToggle<cr>", desc = "切换 Copilot Chat" },
-      { "<leader>ac", "<cmd>CopilotChatCommit<cr>", desc = "生成 Git commit message" },
-    },
   },
 }
