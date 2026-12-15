@@ -47,6 +47,7 @@ Leader 必须先于插件快捷键注册。与插件无关的设置使用 Neovim
 | `lua/plugins/markdown.lua` | Markdown 终端内渲染 |
 | `project-walkthrough/` | 交互式代码导览 skill：`SKILL.md` 加 `scripts/navigate.sh`、`navigate.lua`，通过 `$NVIM` RPC 打开文件、定位并高亮代码 |
 | `install-nvim.sh` | 按 Linux 架构安装或更新 Neovim AppImage |
+| `FOR_AGENT.md` / `CLAUDE.md` | 给 AI agent 的工作约定：操作前读 README 和本文档，修改后同步更新两者；`CLAUDE.md` 引用 `FOR_AGENT.md` 使其被自动加载 |
 
 插件专属快捷键可以留在 spec 的 `keys` 或 `config` 中。例如 `<Leader>e` 同时是 Neo-tree 的延迟加载入口，移到全局映射会破坏按需加载。
 
