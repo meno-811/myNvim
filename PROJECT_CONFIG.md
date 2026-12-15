@@ -71,6 +71,7 @@ Leader 必须先于插件快捷键注册。与插件无关的设置使用 Neovim
 - 普通模式 `Ctrl+d` 打开并进入当前行诊断浮窗，再按关闭并返回。
 - 普通模式 `Ctrl+w w` / `Ctrl+w Ctrl+w` 在 `key_map.lua` 全局注册，始终跳过 Neo-tree；从非 Claude 窗口出发也跳过 Claude，从 Claude 出发可切到其他非文件树窗口。没有其他可用窗口时返回原窗口；方向窗口命令保持原生行为。
 - `splitright` 开启后，原生 `:vs` / `:vsplit` 创建的新窗口显示在当前窗口右侧；Neo-tree 中无路径的 `:vs` / `:vsplit` 会用当前节点路径补全后执行，其他窗口或已带路径的命令保持原生行为。
+- `<Leader>r` 在普通模式跳转到文件编辑区：当前 tab 有可见且可聚焦的浮窗时优先取 `zindex` 最高的那个；否则跳过 Neo-tree 和 Claude Code 缓冲区，按窗口位置取左上角的编辑窗口。
 
 ### 自动命令
 
